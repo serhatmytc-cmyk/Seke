@@ -1,0 +1,222 @@
+import tkinter as tk
+from tkinter import messagebox, ttk
+import random
+
+# ÖSYM Soru Havuzu (Pydroid Güvenli Karakterler)
+EDEBİYAT_VERİSİ = {
+    "Islamiyet Oncesi ve Gecis Donemi": [
+        {"eser": "Kutadgu Bilig", "yazar": "Yusuf Has Hacib", "bilgi": "Ilk siyasetname, ilk mesnevi, aruzun ilk kullanildigi eser."},
+        {"eser": "Divanu Lugatit-Turk", "yazar": "Kasgarli Mahmud", "bilgi": "Ilk Turkce sozluk, dil bilgisi kitabi ve harita icerir."},
+        {"eser": "Atabetul-Hakayik", "yazar": "Edip Ahmet Yukneki", "bilgi": "Hadis ve ayetlere dayanan didaktik ahlak kitabidir."},
+        {"eser": "Divan-i Hikmet", "yazar": "Hoca Ahmed Yesevi", "bilgi": "Ilk tasavvufi siirler (hikmet), pir-i turkistan."}
+    ],
+    "Divan Edebiyati": [
+        {"eser": "Harname", "yazar": "Seyhi", "bilgi": "15. yy toplumsal hiciv ve ilk fabl ornegi (boynuz uman esek)."},
+        {"eser": "Husn u Ask", "yazar": "Seyh Galip", "bilgi": "18. yy Sebk-i Hindi akimi, sembolik tasavvufi mesnevi."},
+        {"eser": "Leyla ile Mecnun", "yazar": "Fuzuli", "bilgi": "16. yy izdirap ve ask sairinin sah eseri mesnevi."},
+        {"eser": "Siham-ı Kaza", "yazar": "Nef'i", "bilgi": "17. yy kaside ustadindan sert hiciv eseri."},
+        {"eser": "Mantikut-Tayr", "yazar": "Gulsehri", "bilgi": "14. yy kuslarin dili anlamina gelen alegorik mesnevi."}
+    ],
+    "Tanzimat Edebiyati": [
+        {"eser": "Taassuk-i Talat ve Fitnat", "yazar": "Semsettin Sami", "bilgi": "Ilk yerli roman (gorucu usulu evlilik eleştirilir)."},
+        {"eser": "Intibah", "yazar": "Namik Kemal", "bilgi": "Ilk edebi roman (Ali Bey, Mahpeyker, Dilasub)."},
+        {"eser": "Araba Sevdasi", "yazar": "Recaizade Mahmut Ekrem", "bilgi": "Ilk realist roman (Bihruz Bey, yanlis batililasma)."},
+        {"eser": "Karabibik", "yazar": "Nabizade Nazim", "bilgi": "Ilk koy romani (Antalya-Kas, realizm/naturalizm)."},
+        {"eser": "Zehra", "yazar": "Nabizade Nazım", "bilgi": "Ilk psikolojik roman denemesi ve ilk tezli roman ornegi."}
+    ],
+    "Servet-i Funun Edebiyati": [
+        {"eser": "Mai ve Siyah", "yazar": "Halit Ziya Usakligil", "bilgi": "Batili anlamda ilk teknik roman (Ahmet Cemil)."},
+        {"eser": "Eylul", "yazar": "Mehmet Rauf", "bilgi": "Ilk psikolojik roman (Suat, Sureyya ve Necip)."},
+        {"eser": "Ask-i Memnu", "yazar": "Halit Ziya Usakligil", "bilgi": "Kusursuz kurguya sahip realizm basyapiti (Behlul, Bihter)."}
+    ],
+    "Milli Edebiyat": [
+        {"eser": "Yaban", "yazar": "Yakup Kadri Karaosmanoglu", "bilgi": "Kurtulus Savasi donemi, aydin-koylu catismasi."},
+        {"eser": "Calikusu", "yazar": "Resat Nuri Guntekin", "bilgi": "Feride (Calikusu) uzerinden Anadolu gercegi ve egitim ideali."},
+        {"eser": "Sinekli Bakkal", "yazar": "Halide Edip Adivar", "bilgi": "Rabia ve Kiz Tevfik uzerinden Dogu-Bati sentezi."}
+    ],
+    "Cumhuriyet Donemi": [
+        {"eser": "Dokuzuncu Hariciye Kogusu", "yazar": "Peyami Safa", "bilgi": "Bireyin ic dunyasini esas alan otobiyografik sah eser."},
+        {"eser": "Huzur", "yazar": "Ahmet Hamdi Tanpinar", "bilgi": "Istanbul, musiki, estetik ve Mumtaz ile Nuran."},
+        {"eser": "Tutunamayanlar", "yazar": "Oguz Atay", "bilgi": "Turk edebiyatinin ilk postmodern romani (Selim Isik, Turgut Ozben)."},
+        {"eser": "Anayurt Oteli", "yazar": "Yusuf Atilgan", "bilgi": "Modernizm, psikolojik yabancilasma ve Zebercet karakteri."}
+    ]
+}
+
+class SafeEdebiyatApp:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("AYT Edebiyat Pro X")
+        self.root.geometry("380x620")
+        self.root.configure(bg="#0f141c")
+        
+        self.C_BG = "#0f141c"
+        self.C_CARD = "#161f2b"
+        self.C_TEXT = "#e1e7ed"
+        self.C_ACCENT = "#38bdf8"
+        self.C_GREEN = "#4ade80"
+        self.C_RED = "#f87171"
+        self.C_GOLD = "#fbbf24"
+        
+        self.skor = 0
+        self.dogru = 0
+        self.yanlis = 0
+        self.soru_havuzu = []
+        self.mevcut_soru_idx = 0
+        self.hatalar = []
+
+        self.ana_ekran_ciz()
+
+    def ana_ekran_ciz(self):
+        self.temizle_ekran()
+        
+        lbl_title = tk.Label(self.root, text="AYT EDEBIYAT PRO X", font=("sans-serif", 18, "bold"), bg=self.C_BG, fg=self.C_TEXT)
+        lbl_title.pack(pady=(50, 5))
+        
+        lbl_subtitle = tk.Label(self.root, text="OSYM Odakli Hafiza Simulasyonu", font=("sans-serif", 10, "italic"), bg=self.C_BG, fg="#64748b")
+        lbl_subtitle.pack(pady=(0, 40))
+
+        # Pydroid icin genisligi sabitlenmis butonlar (Kaymayi onler)
+        btn1 = tk.Button(self.root, text="SINAV SIMULASYONU", command=self.sinav_modu_baslat, font=("sans-serif", 11, "bold"), bg=self.C_ACCENT, fg=self.C_BG, bd=0, pady=12, width=28)
+        btn1.pack(pady=10)
+        
+        btn2 = tk.Button(self.root, text="EZBER KARTLARI", command=self.ezber_modu_baslat, font=("sans-serif", 11, "bold"), bg=self.C_GOLD, fg=self.C_BG, bd=0, pady=12, width=28)
+        btn2.pack(pady=10)
+        
+        stats_frame = tk.Frame(self.root, bg=self.C_CARD, highlightbackground="#223147", highlightthickness=1)
+        stats_frame.pack(fill="x", padx=30, pady=50)
+        
+        tk.Label(stats_frame, text="Hedef: En Cok Cikan Kritik Yazar & Eserler", font=("sans-serif", 9, "bold"), bg=self.C_CARD, fg=self.C_TEXT).pack(pady=15)
+
+    def temizle_ekran(self):
+        for widget in self.root.winfo_children():
+            widget.destroy()
+
+    def sinav_modu_baslat(self):
+        self.soru_havuzu = []
+        self.hatalar = []
+        self.skor = 0
+        self.dogru = 0
+        self.yanlis = 0
+        self.mevcut_soru_idx = 0
+        
+        for donem, eserler in EDEBİYAT_VERİSİ.items():
+            for e in eserler:
+                self.soru_havuzu.append({"eser": e["eser"], "yazar": e["yazar"], "donem": donem, "bilgi": e["bilgi"]})
+        random.shuffle(self.soru_havuzu)
+        
+        self.sinav_arayuz_kur()
+        self.sinav_soru_yukle()
+
+    def sinav_arayuz_kur(self):
+        self.temizle_ekran()
+        
+        top_bar = tk.Frame(self.root, bg=self.C_CARD)
+        top_bar.pack(fill="x", pady=0)
+        
+        btn_geri = tk.Button(top_bar, text="Menu", command=self.ana_ekran_ciz, bg="#1e293b", fg=self.C_TEXT, bd=0, padx=10, pady=5)
+        btn_geri.pack(side="left", padx=10, pady=8)
+        
+        self.lbl_score = tk.Label(top_bar, text="Skor: 0", font=("sans-serif", 11, "bold"), bg=self.C_CARD, fg=self.C_GREEN)
+        self.lbl_score.pack(side="right", padx=15, pady=8)
+
+        self.q_card = tk.Frame(self.root, bg=self.C_CARD, highlightbackground="#223147", highlightthickness=1)
+        self.q_card.pack(fill="x", padx=20, pady=20)
+        
+        self.lbl_q_info = tk.Label(self.q_card, text="SORU: -", font=("sans-serif", 9, "bold"), bg=self.C_CARD, fg=self.C_ACCENT)
+        self.lbl_q_info.pack(pady=10)
+        
+        self.lbl_q_eser = tk.Label(self.q_card, text="ESER ADI", font=("sans-serif", 16, "bold"), bg=self.C_CARD, fg="#ffffff", wraplength=300)
+        self.lbl_q_eser.pack(pady=(5, 20))
+
+        self.opt_buttons = []
+        for i in range(4):
+            btn = tk.Button(self.root, text="-", command=lambda idx=i: self.sinav_cevap_kontrol(idx), font=("sans-serif", 10), bg="#1e293b", fg=self.C_TEXT, bd=0, pady=10, width=32)
+            btn.pack(pady=5)
+            self.opt_buttons.append(btn)
+
+        self.btn_hint = tk.Button(self.root, text="OSYM ANALIZ IPUCU", command=self.sinav_ipucu_goster, font=("sans-serif", 9, "bold"), bg="#1e1b4b", fg="#c084fc", bd=0, pady=10, width=32)
+        self.btn_hint.pack(pady=20)
+
+    def sinav_soru_yukle(self):
+        if self.mevcut_soru_idx >= len(self.soru_havuzu):
+            self.sinav_bitir()
+            return
+            
+        for btn in self.opt_buttons:
+            btn.config(bg="#1e293b", state="normal", fg=self.C_TEXT)
+            
+        self.curr_q = self.soru_havuzu[self.mevcut_soru_idx]
+        self.lbl_q_info.config(text=f"SORU: {self.mevcut_soru_idx + 1}/{len(self.soru_havuzu)}")
+        self.lbl_q_eser.config(text=f"\"{self.curr_q['eser']}\"")
+        
+        dogru = self.curr_q["yazar"]
+        yanlis_havuzu = list(set([e["yazar"] for donem in EDEBİYAT_VERİSİ.values() for e in donem if e["yazar"] != dogru]))
+        secilen_yanlislar = random.sample(yanlis_havuzu, 3)
+        
+        self.secenekler = secilen_yanlislar + [dogru]
+        random.shuffle(self.secenekler)
+        
+        for i, btn in enumerate(self.opt_buttons):
+            btn.config(text=self.secenekler[i])
+
+    def sinav_cevap_kontrol(self, s_idx):
+        for btn in self.opt_buttons:
+            btn.config(state="disabled")
+            
+        secilen = self.secenekler[s_idx]
+        dogru = self.curr_q["yazar"]
+        
+        if secilen == dogru:
+            self.opt_buttons[s_idx].config(bg=self.C_GREEN, fg=self.C_BG)
+            self.skor += 10
+            self.dogru += 1
+        else:
+            self.opt_buttons[s_idx].config(bg=self.C_RED, fg=self.C_BG)
+            for i, btn in enumerate(self.opt_buttons):
+                if self.secenekler[i] == dogru:
+                    btn.config(bg=self.C_GREEN, fg=self.C_BG)
+            self.skor -= 5
+            self.yanlis += 1
+            self.hatalar.append({"eser": self.curr_q["eser"], "dogru": dogru, "yanlis": secilen})
+            
+        self.lbl_score.config(text=f"Skor: {self.skor}")
+        self.mevcut_soru_idx += 1
+        self.root.after(1300, self.sinav_soru_yukle)
+
+    def sinav_ipucu_goster(self):
+        self.skor -= 2
+        self.lbl_score.config(text=f"Skor: {self.skor}")
+        messagebox.showinfo("OSYM Notu", self.curr_q["bilgi"])
+
+    def sinav_bitir(self):
+        self.temizle_ekran()
+        tk.Label(self.root, text="SIMULASYON BITTI", font=("sans-serif", 14, "bold"), bg=self.C_BG, fg=self.C_GOLD).pack(pady=20)
+        
+        r_card = tk.Frame(self.root, bg=self.C_CARD, highlightbackground="#223147", highlightthickness=1)
+        r_card.pack(fill="x", padx=30, pady=10)
+        
+        tk.Label(r_card, text=f"Dogru: {self.dogru}\nYanlis: {self.yanlis}\nToplam Puan: {self.skor}", font=("sans-serif", 12, "bold"), bg=self.C_CARD, fg=self.C_TEXT).pack(pady=15)
+        
+        if self.hatalar:
+            txt_box = tk.Text(self.root, bg=self.C_CARD, fg=self.C_TEXT, bd=0, font=("sans-serif", 9.5))
+            txt_box.pack(fill="both", expand=True, padx=30, pady=10)
+            for h in self.hatalar:
+                txt_box.insert(tk.END, f"- Eser: {h['eser']}\n  Dogru: {h['dogru']}\n\n")
+            txt_box.config(state="disabled")
+            
+        tk.Button(self.root, text="Ana Menu", command=self.ana_ekran_ciz, font=("sans-serif", 11, "bold"), bg=self.C_ACCENT, fg=self.C_BG, bd=0, pady=10).pack(pady=20)
+
+    def ezber_modu_baslat(self):
+        self.card_donemler = list(EDEBİYAT_VERİSİ.keys())
+        self.secili_eser_idx = 0
+        self.kart_yuzu = "ESER"
+        self.ezber_arayuz_kur()
+
+    def ezber_arayuz_kur(self):
+        self.temizle_ekran()
+        
+        top_bar = tk.Frame(self.root, bg=self.C_CARD)
+        top_bar.pack(fill="x", pady=0)
+        
+        tk.Button(top_bar, text="Menu", command=self.ana_ekran_ciz, bg="#1e293b", fg=self.C_TEXT, bd=0, padx=10, pady=5).pack(side="left", padx=10, pady=8)
+        self.lbl_card_count = tk.Label(top_bar, text="-", font=("sans-serif", 10, "bold"), bg=self.C_CARD, fg=self.C_GOLD)
